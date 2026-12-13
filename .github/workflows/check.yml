@@ -1,0 +1,27 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Homebrew
+        run: brew update --quiet
+      - name: Tap this checkout
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/egor-xyz"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/egor-xyz/homebrew-tap"
+          brew trust egor-xyz/tap
+      - name: Style
+        run: brew style egor-xyz/tap
+      - name: Audit
+        run: brew audit --cask --strict --online egor-xyz/tap/devkitty
