@@ -16,7 +16,7 @@ cask "devkitty" do
   end
 
   auto_updates true
-  depends_on macos: ">= :golden_gate"
+  depends_on macos: :golden_gate
 
   app "Devkitty.app"
 
