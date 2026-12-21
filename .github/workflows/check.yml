@@ -12,6 +12,8 @@ permissions:
 jobs:
   check:
     runs-on: macos-latest
+    env:
+      HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Homebrew
