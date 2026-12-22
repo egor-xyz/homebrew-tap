@@ -12,7 +12,7 @@ permissions:
 jobs:
   check:
     # Linux: GitHub often has no free macOS runner. Homebrew checks casks on Linux too,
-    # except min_os: that check needs plutil from macOS.
+    # except min_os, rosetta and signing: these need tools from macOS.
     runs-on: ubuntu-latest
     env:
       HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
@@ -30,4 +30,4 @@ jobs:
       - name: Style
         run: brew style egor-xyz/tap
       - name: Audit
-        run: brew audit --cask --strict --online --os=golden_gate --arch=arm --except=min_os egor-xyz/tap/devkitty
+        run: brew audit --cask --strict --online --os=golden_gate --arch=arm --except=min_os,rosetta,signing egor-xyz/tap/devkitty
