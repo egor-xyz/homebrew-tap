@@ -11,13 +11,17 @@ permissions:
 
 jobs:
   check:
-    runs-on: macos-latest
+    # Linux: GitHub often has no free macOS runner. Homebrew checks casks on Linux too,
+    # except min_os, rosetta and signing: these need tools from macOS.
+    runs-on: ubuntu-latest
     env:
       HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Homebrew
-        run: brew update --quiet
+        run: |
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          /home/linuxbrew/.linuxbrew/bin/brew update --quiet
       - name: Tap this checkout
         run: |
           mkdir -p "$(brew --repository)/Library/Taps/egor-xyz"
@@ -26,4 +30,4 @@ jobs:
       - name: Style
         run: brew style egor-xyz/tap
       - name: Audit
-        run: brew audit --cask --strict --online egor-xyz/tap/devkitty
+        run: brew audit --cask --strict --online --os=golden_gate --arch=arm --except=min_os,rosetta,signing egor-xyz/tap/devkitty

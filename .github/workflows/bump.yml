@@ -17,14 +17,18 @@ concurrency:
 
 jobs:
   bump:
-    runs-on: macos-latest
+    # Linux: GitHub often has no free macOS runner. Homebrew checks casks on Linux too,
+    # except min_os, rosetta and signing: these need tools from macOS.
+    runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Homebrew
-        run: brew update --quiet
+        run: |
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          /home/linuxbrew/.linuxbrew/bin/brew update --quiet
       - name: Tap this checkout
         run: |
           mkdir -p "$(brew --repository)/Library/Taps/egor-xyz"
@@ -55,20 +59,20 @@ jobs:
           build="${LATEST#*,}"
           url="https://github.com/egor-xyz/devkitty-releases/releases/download/v${short}-build${build}/DevKitty-${short}-${build}.zip"
           curl --fail --location --silent --show-error "$url" --output devkitty.zip
-          sha="$(shasum -a 256 devkitty.zip | cut -d ' ' -f 1)"
+          sha="$(sha256sum devkitty.zip | cut -d ' ' -f 1)"
           sums="https://github.com/egor-xyz/devkitty-releases/releases/download/v${short}-build${build}/SHA256SUMS.txt"
           if curl --fail --location --silent "$sums" --output sums.txt; then
             grep -q "^${sha}  DevKitty-${short}-${build}.zip$" sums.txt || { echo "SHA256SUMS.txt does not match the ZIP."; exit 1; }
           fi
           rm -f devkitty.zip sums.txt
-          sed -i '' -E "s/^  version \".*\"$/  version \"${LATEST}\"/" Casks/devkitty.rb
-          sed -i '' -E "s/^  sha256 \".*\"$/  sha256 \"${sha}\"/" Casks/devkitty.rb
+          sed -i -E "s/^  version \".*\"$/  version \"${LATEST}\"/" Casks/devkitty.rb
+          sed -i -E "s/^  sha256 \".*\"$/  sha256 \"${sha}\"/" Casks/devkitty.rb
           git diff
       - name: Style and audit
         if: steps.check.outputs.latest != ''
         run: |
           brew style egor-xyz/tap
-          brew audit --cask --strict --online egor-xyz/tap/devkitty
+          brew audit --cask --strict --online --os=golden_gate --arch=arm --except=min_os,rosetta,signing egor-xyz/tap/devkitty
       - name: Open a pull request
         if: steps.check.outputs.latest != ''
         env:
