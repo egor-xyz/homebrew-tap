@@ -71,7 +71,7 @@ jobs:
         if: steps.check.outputs.latest != ''
         run: |
           brew style egor-xyz/tap
-          brew audit --cask --strict --online egor-xyz/tap/devkitty
+          brew audit --cask --strict --online --os=golden_gate --arch=arm64 egor-xyz/tap/devkitty
       - name: Open a pull request
         if: steps.check.outputs.latest != ''
         env:
