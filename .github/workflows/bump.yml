@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   bump:
-    # Linux: GitHub often has no free macOS runner. Homebrew checks casks on Linux too.
+    # Linux: GitHub often has no free macOS runner. Homebrew checks casks on Linux too,
+    # except min_os: that check needs plutil from macOS.
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -71,7 +72,7 @@ jobs:
         if: steps.check.outputs.latest != ''
         run: |
           brew style egor-xyz/tap
-          brew audit --cask --strict --online --os=golden_gate --arch=arm egor-xyz/tap/devkitty
+          brew audit --cask --strict --online --os=golden_gate --arch=arm --except=min_os egor-xyz/tap/devkitty
       - name: Open a pull request
         if: steps.check.outputs.latest != ''
         env:
