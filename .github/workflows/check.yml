@@ -1,9 +1,10 @@
 name: Check
 
 on:
-  pull_request:
+  # No pull_request trigger: the Bump job checks its own change, merges it and deletes the branch
+  # at once, so a check on that pull request starts too late and fails.
   push:
-    branches: [main]
+    branches-ignore: ["bump-devkitty-*"]
   workflow_dispatch:
 
 permissions:
