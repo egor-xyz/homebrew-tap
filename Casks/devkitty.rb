@@ -1,6 +1,6 @@
 cask "devkitty" do
-  version "1.0.0,683"
-  sha256 "0e226ea7bbc3be2072e5ed44b08e0faea09db5e4d0909027547a6a09910af99b"
+  version "1.0.0,688"
+  sha256 "23d031c8d25765ed00cf8b024f8fdfb32f431cb99c1906bdd5532b1dcb9b3a00"
 
   url "https://github.com/egor-xyz/devkitty-releases/releases/download/v#{version.csv.first}-build#{version.csv.second}/DevKitty-#{version.csv.first}-#{version.csv.second}.zip"
   name "Devkitty"
